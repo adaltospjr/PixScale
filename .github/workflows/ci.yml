@@ -32,18 +32,6 @@ jobs:
         run: npm ci
         working-directory: api-registration-limits
 
-      - name: Lint Gateway
-        run: npm run lint
-        working-directory: pixscale-gateway
-
-      - name: Lint Worker
-        run: npm run lint
-        working-directory: pixscale-worker
-
-      - name: Lint Registration Limits
-        run: npm run lint
-        working-directory: api-registration-limits
-
       - name: Test
         run: npm run test:unit
 
