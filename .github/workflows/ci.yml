@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Test PixScale
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install Gateway dependencies
+        run: npm ci
+        working-directory: pixscale-gateway
+
+      - name: Install Worker dependencies
+        run: npm ci
+        working-directory: pixscale-worker
+
+      - name: Install Registration Limits dependencies
+        run: npm ci
+        working-directory: api-registration-limits
+
+      - name: Test
+        run: npm run test:unit
+
+      - name: Build Gateway
+        run: npm run build
+        working-directory: pixscale-gateway
+
+      - name: Build Worker
+        run: npm run build
+        working-directory: pixscale-worker
+
+      - name: Build Registration Limits
+        run: npm run build
+        working-directory: api-registration-limits
