@@ -14,7 +14,7 @@ export class PostgresLimitsRepository
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     this.pool = new Pool({
       user: this.configService.get<string>('POSTGRES_USER') || 'adalto',
       host: this.configService.get<string>('POSTGRES_HOST') || 'localhost',
@@ -48,7 +48,11 @@ export class PostgresLimitsRepository
       WHERE a.number_account = $1
       GROUP BY a.id, a.balance, a.daily_limit
     `;
-    const result = await this.pool.query(query, [numberAccount]);
+    const result = await this.pool.query<{
+      balance: string;
+      daily_limit: string;
+      daily_spent: string;
+    }>(query, [numberAccount]);
 
     if (result.rows.length === 0) {
       return null;
