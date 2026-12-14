@@ -4,7 +4,10 @@ import type { AccountLimitsRepository } from '../../domain/repository/account-li
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject('ACCOUNT_LIMITS_REPOSITORY') private readonly repository: AccountLimitsRepository) {}
+  constructor(
+    @Inject('ACCOUNT_LIMITS_REPOSITORY')
+    private readonly repository: AccountLimitsRepository,
+  ) {}
 
   @Get('live')
   live() {
@@ -17,7 +20,10 @@ export class HealthController {
       await this.repository.ping();
       return { status: 'ready' };
     } catch {
-      throw new ServiceUnavailableException({ status: 'not_ready', dependencies: { postgres: 'unavailable' } });
+      throw new ServiceUnavailableException({
+        status: 'not_ready',
+        dependencies: { postgres: 'unavailable' },
+      });
     }
   }
 }

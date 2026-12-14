@@ -17,7 +17,10 @@ export class CircuitBreaker {
 
   async execute<T>(operation: () => Promise<T>): Promise<T> {
     if (this.isOpen()) {
-      if (Date.now() - this.openedAt < this.cooldownMs || this.halfOpenInFlight) {
+      if (
+        Date.now() - this.openedAt < this.cooldownMs ||
+        this.halfOpenInFlight
+      ) {
         throw new CircuitOpenError();
       }
       this.halfOpenInFlight = true;

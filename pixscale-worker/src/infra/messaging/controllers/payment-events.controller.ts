@@ -1,13 +1,23 @@
 import { Controller } from '@nestjs/common';
-import { EventPattern, Payload, Ctx, KafkaContext } from '@nestjs/microservices';
+import {
+  EventPattern,
+  Payload,
+  Ctx,
+  KafkaContext,
+} from '@nestjs/microservices';
 import { LiquidatePaymentUseCase } from '../../../application/use-cases/liquidate-payment.use-case';
 
 @Controller()
 export class PaymentEventsController {
-  constructor(private readonly liquidatePaymentUseCase: LiquidatePaymentUseCase) {}
+  constructor(
+    private readonly liquidatePaymentUseCase: LiquidatePaymentUseCase,
+  ) {}
 
   @EventPattern('pix-transactions')
-  async handlePixTransaction(@Payload() data: unknown, @Ctx() _context: KafkaContext) {
+  async handlePixTransaction(
+    @Payload() data: unknown,
+    @Ctx() _context: KafkaContext,
+  ) {
     console.log('[PixScale] [Infra] Novo evento capturado no tópico do Kafka!');
 
     const paymentData = Buffer.isBuffer(data)

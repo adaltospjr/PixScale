@@ -30,9 +30,14 @@ describe('PostgresAccountRepository', () => {
 
   it('finds an account by number', async () => {
     await repository.onModuleInit();
-    poolMock.query.mockResolvedValueOnce({ rows: [{ id: 'account-id', balance: '100.00' }] });
+    poolMock.query.mockResolvedValueOnce({
+      rows: [{ id: 'account-id', balance: '100.00' }],
+    });
 
-    await expect(repository.findAccountByNumber('123456-7')).resolves.toEqual({ id: 'account-id', balance: 100 });
+    await expect(repository.findAccountByNumber('123456-7')).resolves.toEqual({
+      id: 'account-id',
+      balance: 100,
+    });
     expect(poolMock.query).toHaveBeenCalledWith(
       'SELECT * FROM accounts WHERE number_account = $1',
       ['123456-7'],
@@ -56,7 +61,9 @@ describe('PostgresAccountRepository', () => {
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(undefined);
 
-    await expect(repository.executeLiquidation('123456-7', '998877-6', 10, 'key-1')).resolves.toBe(true);
+    await expect(
+      repository.executeLiquidation('123456-7', '998877-6', 10, 'key-1'),
+    ).resolves.toBe(true);
 
     expect(client.query).toHaveBeenCalledWith('COMMIT');
     expect(client.release).toHaveBeenCalledTimes(1);
@@ -69,7 +76,9 @@ describe('PostgresAccountRepository', () => {
       .mockResolvedValueOnce({ rowCount: 1 })
       .mockResolvedValueOnce(undefined);
 
-    await expect(repository.executeLiquidation('123456-7', '998877-6', 10, 'key-1')).resolves.toBe(true);
+    await expect(
+      repository.executeLiquidation('123456-7', '998877-6', 10, 'key-1'),
+    ).resolves.toBe(true);
 
     expect(client.query).toHaveBeenCalledWith('ROLLBACK');
     expect(client.release).toHaveBeenCalledTimes(1);
@@ -82,7 +91,9 @@ describe('PostgresAccountRepository', () => {
       .mockResolvedValueOnce({ rowCount: 0 })
       .mockResolvedValueOnce({ rowCount: 0 });
 
-    await expect(repository.executeLiquidation('123456-7', '998877-6', 10, 'key-2')).resolves.toBe(false);
+    await expect(
+      repository.executeLiquidation('123456-7', '998877-6', 10, 'key-2'),
+    ).resolves.toBe(false);
 
     expect(client.query).toHaveBeenCalledWith('ROLLBACK');
     expect(client.release).toHaveBeenCalledTimes(1);
@@ -97,7 +108,9 @@ describe('PostgresAccountRepository', () => {
       .mockResolvedValueOnce({ rowCount: 0 })
       .mockResolvedValueOnce(undefined);
 
-    await expect(repository.executeLiquidation('123456-7', 'missing', 10, 'key-3')).resolves.toBe(false);
+    await expect(
+      repository.executeLiquidation('123456-7', 'missing', 10, 'key-3'),
+    ).resolves.toBe(false);
 
     expect(client.query).toHaveBeenCalledWith('ROLLBACK');
   });
@@ -106,6 +119,8 @@ describe('PostgresAccountRepository', () => {
     await repository.onModuleInit();
     poolMock.connect.mockRejectedValueOnce(new Error('database unavailable'));
 
-    await expect(repository.executeLiquidation('123456-7', '998877-6', 10, 'key-4')).resolves.toBe(false);
+    await expect(
+      repository.executeLiquidation('123456-7', '998877-6', 10, 'key-4'),
+    ).resolves.toBe(false);
   });
 });

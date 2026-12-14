@@ -16,9 +16,11 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const port = configService.get<number>('API_LIMITS_PORT') || 3001;
-  
+
   await app.listen(port);
-  console.log(`[PixScale] [Limits API] Serviço de Limites rodando com sucesso na porta: ${port}`);
+  console.log(
+    `[PixScale] [Limits API] Serviço de Limites rodando com sucesso na porta: ${port}`,
+  );
 }
 bootstrap().catch((error) => {
   console.error('[PixScale] [Limits API] Falha fatal ao iniciar:', error);

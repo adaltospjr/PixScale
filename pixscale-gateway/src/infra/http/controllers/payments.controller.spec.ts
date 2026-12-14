@@ -11,7 +11,9 @@ describe('PaymentsController', () => {
         status: 'PROCESSING',
       }),
     } as unknown as ProcessPaymentUseCase;
-    const controller = new PaymentsController(useCase, { log: jest.fn() } as unknown as StructuredLogger);
+    const controller = new PaymentsController(useCase, {
+      log: jest.fn(),
+    } as unknown as StructuredLogger);
     const payment = {
       idempotency_key: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       origin_account_number: '123456-7',
@@ -30,10 +32,19 @@ describe('PaymentsController', () => {
 
   it('translates a rejected payment into a bad request', async () => {
     const useCase = {
-      execute: jest.fn().mockResolvedValue({ status: 'REJECTED', reason: 'EXCEEDS_DAILY_LIMIT' }),
+      execute: jest
+        .fn()
+        .mockResolvedValue({
+          status: 'REJECTED',
+          reason: 'EXCEEDS_DAILY_LIMIT',
+        }),
     } as unknown as ProcessPaymentUseCase;
 
-    await expect(new PaymentsController(useCase, { log: jest.fn() } as unknown as StructuredLogger).receivePayment({} as any)).rejects.toMatchObject({
+    await expect(
+      new PaymentsController(useCase, {
+        log: jest.fn(),
+      } as unknown as StructuredLogger).receivePayment({} as any),
+    ).rejects.toMatchObject({
       response: { reason: 'EXCEEDS_DAILY_LIMIT' },
     });
   });

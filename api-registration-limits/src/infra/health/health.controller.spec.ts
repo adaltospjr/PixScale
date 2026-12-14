@@ -8,6 +8,8 @@ describe('HealthController', () => {
 
   it('reports database readiness', async () => {
     const repository = { ping: jest.fn().mockResolvedValue(undefined) };
-    await expect(new HealthController(repository as any).ready()).resolves.toEqual({ status: 'ready' });
+    await expect(
+      new HealthController(repository as any).ready(),
+    ).resolves.toEqual({ status: 'ready' });
   });
 });

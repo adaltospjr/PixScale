@@ -24,7 +24,9 @@ describe('RedisCacheService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     service = new RedisCacheService({
-      get: jest.fn((key: string) => key === 'REDIS_PORT' ? undefined : undefined),
+      get: jest.fn((key: string) =>
+        key === 'REDIS_PORT' ? undefined : undefined,
+      ),
     } as any);
     redisClientMock.get.mockResolvedValue(null);
     redisClientMock.set.mockResolvedValue('OK');
@@ -43,7 +45,9 @@ describe('RedisCacheService', () => {
 
   it('creates the Redis client using the configured port', async () => {
     process.env.REDIS_PORT = '6380';
-    (service as any).configService.get = jest.fn((key: string) => key === 'REDIS_PORT' ? 6380 : undefined);
+    (service as any).configService.get = jest.fn((key: string) =>
+      key === 'REDIS_PORT' ? 6380 : undefined,
+    );
 
     await service.onModuleInit();
 
@@ -81,7 +85,9 @@ describe('RedisCacheService', () => {
   it('sets a value with an expiration in seconds', async () => {
     await service.onModuleInit();
 
-    await expect(service.set('payment-key', 'PROCESSING', 30)).resolves.toBeUndefined();
+    await expect(
+      service.set('payment-key', 'PROCESSING', 30),
+    ).resolves.toBeUndefined();
     expect(redisClientMock.set).toHaveBeenCalledWith(
       'payment-key',
       'PROCESSING',
@@ -102,17 +108,29 @@ describe('RedisCacheService', () => {
     await service.onModuleInit();
 
     redisClientMock.set.mockResolvedValueOnce('OK');
-    await expect(service.setIfAbsent('payment-key', 'PROCESSING', 30)).resolves.toBe(true);
-    expect(redisClientMock.set).toHaveBeenCalledWith('payment-key', 'PROCESSING', 'EX', 30, 'NX');
+    await expect(
+      service.setIfAbsent('payment-key', 'PROCESSING', 30),
+    ).resolves.toBe(true);
+    expect(redisClientMock.set).toHaveBeenCalledWith(
+      'payment-key',
+      'PROCESSING',
+      'EX',
+      30,
+      'NX',
+    );
 
     redisClientMock.set.mockResolvedValueOnce(null);
-    await expect(service.setIfAbsent('payment-key', 'PROCESSING', 30)).resolves.toBe(false);
+    await expect(
+      service.setIfAbsent('payment-key', 'PROCESSING', 30),
+    ).resolves.toBe(false);
   });
 
   it('propagates Redis errors', async () => {
     await service.onModuleInit();
     redisClientMock.get.mockRejectedValueOnce(new Error('Redis unavailable'));
 
-    await expect(service.get('payment-key')).rejects.toThrow('Redis unavailable');
+    await expect(service.get('payment-key')).rejects.toThrow(
+      'Redis unavailable',
+    );
   });
 });

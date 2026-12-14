@@ -8,4 +8,7 @@ export interface PaymentInput {
 
 export type LiquidationResult =
   | { success: true }
-  | { success: false; reason: 'DUPLICATE_TRANSACTION' | 'POSTGRES_TRANSACTION_FAILED' };
+  | {
+      success: false;
+      reason: 'DUPLICATE_TRANSACTION' | 'POSTGRES_TRANSACTION_FAILED';
+    };

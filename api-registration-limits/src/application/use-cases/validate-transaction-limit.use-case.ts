@@ -8,10 +8,16 @@ export class ValidateTransactionLimitUseCase {
     private readonly limitsRepository: AccountLimitsRepository,
   ) {}
 
-  async execute(numberAccount: string, amount: number): Promise<{ allowed: boolean; reason?: string }> {
-    console.log(`[PixScale] [UseCase] Validando limite para a conta ${numberAccount} com valor R$ ${amount}`);
+  async execute(
+    numberAccount: string,
+    amount: number,
+  ): Promise<{ allowed: boolean; reason?: string }> {
+    console.log(
+      `[PixScale] [UseCase] Validando limite para a conta ${numberAccount} com valor R$ ${amount}`,
+    );
 
-    const accountData = await this.limitsRepository.findDailyLimitAndBalance(numberAccount);
+    const accountData =
+      await this.limitsRepository.findDailyLimitAndBalance(numberAccount);
 
     console.log(accountData);
 

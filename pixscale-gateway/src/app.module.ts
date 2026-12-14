@@ -38,8 +38,17 @@ import { StructuredLogger } from './infra/observability/structured-logger';
         messageBroker: KafkaMessageBrokerAdapter,
         limitChecker: LimitsApiHttpAdapter,
         idempotencyRepository: PostgresPaymentIdempotencyRepository,
-      ) => new ProcessPaymentUseCase(messageBroker, limitChecker, idempotencyRepository),
-      inject: [KafkaMessageBrokerAdapter, 'TRANSACTION_LIMIT_CHECKER', 'PAYMENT_IDEMPOTENCY_REPOSITORY'],
+      ) =>
+        new ProcessPaymentUseCase(
+          messageBroker,
+          limitChecker,
+          idempotencyRepository,
+        ),
+      inject: [
+        KafkaMessageBrokerAdapter,
+        'TRANSACTION_LIMIT_CHECKER',
+        'PAYMENT_IDEMPOTENCY_REPOSITORY',
+      ],
     },
   ],
 })

@@ -1,11 +1,16 @@
 import { HealthController } from './health.controller';
 
 jest.mock('@nestjs/axios', () => ({ HttpService: class HttpService {} }));
-jest.mock('rxjs', () => ({ firstValueFrom: jest.fn().mockResolvedValue({ status: 200 }) }));
+jest.mock('rxjs', () => ({
+  firstValueFrom: jest.fn().mockResolvedValue({ status: 200 }),
+}));
 
 describe('HealthController', () => {
   it('reports liveness', () => {
-    const controller = new HealthController({ get: jest.fn() } as any, {} as any);
+    const controller = new HealthController(
+      { get: jest.fn() } as any,
+      {} as any,
+    );
     expect(controller.live()).toEqual({ status: 'ok' });
   });
 

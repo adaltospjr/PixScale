@@ -15,8 +15,7 @@ export class PostgresAccountRepository
     this.pool = new Pool({
       user: this.configService.get<string>('POSTGRES_USER') || 'adalto',
       host: this.configService.get<string>('POSTGRES_HOST') || 'localhost',
-      database:
-        this.configService.get<string>('POSTGRES_DB') || 'pixscale_db',
+      database: this.configService.get<string>('POSTGRES_DB') || 'pixscale_db',
       password:
         this.configService.get<string>('POSTGRES_PASSWORD') ||
         'local_password123',
@@ -119,9 +118,7 @@ export class PostgresAccountRepository
         );
 
         if (existingTransaction.rowCount === 0) {
-          throw new Error(
-            'Não foi possível determinar o estado da transação.',
-          );
+          throw new Error('Não foi possível determinar o estado da transação.');
         }
 
         await client.query('ROLLBACK');
@@ -151,9 +148,7 @@ export class PostgresAccountRepository
       ]);
 
       if (debitResult.rowCount === 0) {
-        throw new Error(
-          'Saldo insuficiente ou conta de origem inválida.',
-        );
+        throw new Error('Saldo insuficiente ou conta de origem inválida.');
       }
 
       /**

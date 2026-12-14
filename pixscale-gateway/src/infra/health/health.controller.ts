@@ -17,12 +17,17 @@ export class HealthController {
 
   @Get('ready')
   async ready() {
-    const limitsUrl = this.configService.get<string>('API_REGISTRATION_LIMITS_URL') || 'http://localhost:3001';
+    const limitsUrl =
+      this.configService.get<string>('API_REGISTRATION_LIMITS_URL') ||
+      'http://localhost:3001';
     try {
       await firstValueFrom(this.httpService.get(`${limitsUrl}/health/live`));
       return { status: 'ready' };
     } catch {
-      throw new ServiceUnavailableException({ status: 'not_ready', dependencies: { limitsApi: 'unavailable' } });
+      throw new ServiceUnavailableException({
+        status: 'not_ready',
+        dependencies: { limitsApi: 'unavailable' },
+      });
     }
   }
 }

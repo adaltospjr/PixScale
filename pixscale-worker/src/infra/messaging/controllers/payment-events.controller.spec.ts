@@ -3,7 +3,9 @@ import { PaymentEventsController } from './payment-events.controller';
 
 jest.mock('../../../application/use-cases/liquidate-payment.use-case');
 
-const LiquidatePaymentUseCaseMock = LiquidatePaymentUseCase as jest.MockedClass<typeof LiquidatePaymentUseCase>;
+const LiquidatePaymentUseCaseMock = LiquidatePaymentUseCase as jest.MockedClass<
+  typeof LiquidatePaymentUseCase
+>;
 
 describe('PaymentEventsController', () => {
   let execute: jest.Mock;
@@ -14,7 +16,9 @@ describe('PaymentEventsController', () => {
     LiquidatePaymentUseCaseMock.mockImplementation(
       () => ({ execute }) as unknown as LiquidatePaymentUseCase,
     );
-    controller = new PaymentEventsController({ execute } as unknown as LiquidatePaymentUseCase);
+    controller = new PaymentEventsController({
+      execute,
+    } as unknown as LiquidatePaymentUseCase);
   });
 
   afterEach(() => {
@@ -22,13 +26,18 @@ describe('PaymentEventsController', () => {
   });
 
   it('rejects null payloads', async () => {
-    await expect(controller.handlePixTransaction(null, {} as any)).rejects.toThrow('Invalid payment event payload');
+    await expect(
+      controller.handlePixTransaction(null, {} as any),
+    ).rejects.toThrow('Invalid payment event payload');
   });
 
   it('parses Buffer message values', async () => {
     const payment = { amount: 10 };
 
-    await controller.handlePixTransaction(Buffer.from(JSON.stringify(payment)), {} as any);
+    await controller.handlePixTransaction(
+      Buffer.from(JSON.stringify(payment)),
+      {} as any,
+    );
 
     expect(execute).toHaveBeenCalledWith(payment);
   });
@@ -50,6 +59,8 @@ describe('PaymentEventsController', () => {
   });
 
   it('propagates invalid JSON errors', async () => {
-    await expect(controller.handlePixTransaction('{invalid-json', {} as any)).rejects.toThrow(SyntaxError);
+    await expect(
+      controller.handlePixTransaction('{invalid-json', {} as any),
+    ).rejects.toThrow(SyntaxError);
   });
 });

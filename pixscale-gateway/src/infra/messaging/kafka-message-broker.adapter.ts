@@ -4,9 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import { MessagingBroker } from '../../domain/messaging/messaging-broker.interface';
 
 @Injectable()
-export class KafkaMessageBrokerAdapter
-  implements MessagingBroker
-{
+export class KafkaMessageBrokerAdapter implements MessagingBroker {
   private readonly kafkaClient: ClientKafka;
 
   constructor(@Inject('KAFKA_SERVICE') kafkaClient: ClientKafka) {

@@ -19,7 +19,9 @@ describe('LiquidatePaymentUseCase', () => {
       origin_account_number: '123456-7',
     };
 
-    await new LiquidatePaymentUseCase(repository as any, cache as any).execute(payment);
+    await new LiquidatePaymentUseCase(repository as any, cache as any).execute(
+      payment,
+    );
 
     expect(logSpy).toHaveBeenCalledWith(
       '[PixScale] [UseCase] Pix de R$ 12.5 liquidado com SUCESSO e salvo no Postgres e Redis!',
@@ -30,25 +32,34 @@ describe('LiquidatePaymentUseCase', () => {
       12.5,
       'payment-key',
     );
-    expect(cache.setIfAbsent).toHaveBeenCalledWith('payment-key', 'PROCESSING', 30);
+    expect(cache.setIfAbsent).toHaveBeenCalledWith(
+      'payment-key',
+      'PROCESSING',
+      30,
+    );
     expect(cache.set).toHaveBeenCalledWith('payment-key', 'COMPLETED', 300);
     logSpy.mockRestore();
   });
 
   it('blocks a duplicated payment found in the cache', async () => {
-    const repository = { findAccountByNumber: jest.fn(), executeLiquidation: jest.fn() };
+    const repository = {
+      findAccountByNumber: jest.fn(),
+      executeLiquidation: jest.fn(),
+    };
     const cache = {
       get: jest.fn().mockResolvedValue('COMPLETED'),
       set: jest.fn(),
       setIfAbsent: jest.fn(),
     };
 
-    await expect(new LiquidatePaymentUseCase(repository as any, cache as any).execute({
-      idempotency_key: 'payment-key',
-      destination_account_number: '998877-6',
-      amount: 10,
-      origin_account_number: '123456-7',
-    })).resolves.toEqual({ success: false, reason: 'DUPLICATE_TRANSACTION' });
+    await expect(
+      new LiquidatePaymentUseCase(repository as any, cache as any).execute({
+        idempotency_key: 'payment-key',
+        destination_account_number: '998877-6',
+        amount: 10,
+        origin_account_number: '123456-7',
+      }),
+    ).resolves.toEqual({ success: false, reason: 'DUPLICATE_TRANSACTION' });
     expect(repository.executeLiquidation).not.toHaveBeenCalled();
   });
 
@@ -63,12 +74,17 @@ describe('LiquidatePaymentUseCase', () => {
       setIfAbsent: jest.fn().mockResolvedValue(true),
     };
 
-    await expect(new LiquidatePaymentUseCase(repository as any, cache as any).execute({
-      idempotency_key: 'payment-key',
-      destination_account_number: '998877-6',
-      amount: 10,
-      origin_account_number: '123456-7',
-    })).resolves.toEqual({ success: false, reason: 'POSTGRES_TRANSACTION_FAILED' });
+    await expect(
+      new LiquidatePaymentUseCase(repository as any, cache as any).execute({
+        idempotency_key: 'payment-key',
+        destination_account_number: '998877-6',
+        amount: 10,
+        origin_account_number: '123456-7',
+      }),
+    ).resolves.toEqual({
+      success: false,
+      reason: 'POSTGRES_TRANSACTION_FAILED',
+    });
     expect(cache.set).toHaveBeenCalledWith('payment-key', 'FAILED', 60);
   });
 });

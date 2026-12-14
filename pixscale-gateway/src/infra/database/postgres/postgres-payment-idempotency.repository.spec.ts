@@ -8,7 +8,9 @@ describe('PostgresPaymentIdempotencyRepository', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    repository = new PostgresPaymentIdempotencyRepository({ get: jest.fn() } as any);
+    repository = new PostgresPaymentIdempotencyRepository({
+      get: jest.fn(),
+    } as any);
   });
 
   it('claims a new key', async () => {
@@ -19,10 +21,14 @@ describe('PostgresPaymentIdempotencyRepository', () => {
 
   it('detects duplicate and conflicting keys', async () => {
     await repository.onModuleInit();
-    poolMock.query.mockResolvedValueOnce({ rowCount: 0, rows: [] }).mockResolvedValueOnce({ rows: [{ request_hash: 'hash' }] });
+    poolMock.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rows: [{ request_hash: 'hash' }] });
     await expect(repository.claim('key', 'hash')).resolves.toBe('DUPLICATE');
 
-    poolMock.query.mockResolvedValueOnce({ rowCount: 0, rows: [] }).mockResolvedValueOnce({ rows: [{ request_hash: 'other' }] });
+    poolMock.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rows: [{ request_hash: 'other' }] });
     await expect(repository.claim('key', 'hash')).resolves.toBe('CONFLICT');
   });
 
@@ -30,7 +36,10 @@ describe('PostgresPaymentIdempotencyRepository', () => {
     await repository.onModuleInit();
     await repository.release('key');
     await repository.onModuleDestroy();
-    expect(poolMock.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM'), ['key']);
+    expect(poolMock.query).toHaveBeenCalledWith(
+      expect.stringContaining('DELETE FROM'),
+      ['key'],
+    );
     expect(poolMock.end).toHaveBeenCalled();
   });
 });

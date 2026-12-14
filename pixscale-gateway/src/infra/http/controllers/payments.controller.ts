@@ -1,4 +1,13 @@
-import { BadRequestException, Body, Controller, HttpCode, HttpStatus, Post, ServiceUnavailableException, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  ServiceUnavailableException,
+  UseGuards,
+} from '@nestjs/common';
 import { CreatePaymentDto } from '../dtos/create-payment.dto';
 import { ProcessPaymentUseCase } from '../../../application/use-cases/process-payment.use-case';
 import { ServiceUnavailableError } from '../../../application/errors/service-unavailable.error';
@@ -16,7 +25,9 @@ export class PaymentsController {
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   async receivePayment(@Body() createPaymentDto: CreatePaymentDto) {
-    this.logger.log('payment.request.received', { account: createPaymentDto.origin_account_number });
+    this.logger.log('payment.request.received', {
+      account: createPaymentDto.origin_account_number,
+    });
     try {
       const result = await this.processPaymentUseCase.execute(createPaymentDto);
 
