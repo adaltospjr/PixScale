@@ -1,3 +1,4 @@
+import type { KafkaContext } from '@nestjs/microservices';
 import { LiquidatePaymentUseCase } from '../../../application/use-cases/liquidate-payment.use-case';
 import { PaymentEventsController } from './payment-events.controller';
 
@@ -27,7 +28,7 @@ describe('PaymentEventsController', () => {
 
   it('rejects null payloads', async () => {
     await expect(
-      controller.handlePixTransaction(null, {} as any),
+      controller.handlePixTransaction(null, {} as KafkaContext),
     ).rejects.toThrow('Invalid payment event payload');
   });
 
@@ -36,7 +37,7 @@ describe('PaymentEventsController', () => {
 
     await controller.handlePixTransaction(
       Buffer.from(JSON.stringify(payment)),
-      {} as any,
+      {} as KafkaContext,
     );
 
     expect(execute).toHaveBeenCalledWith(payment);
@@ -45,7 +46,10 @@ describe('PaymentEventsController', () => {
   it('parses string message values', async () => {
     const payment = { amount: 20 };
 
-    await controller.handlePixTransaction(JSON.stringify(payment), {} as any);
+    await controller.handlePixTransaction(
+      JSON.stringify(payment),
+      {} as KafkaContext,
+    );
 
     expect(execute).toHaveBeenCalledWith(payment);
   });
@@ -53,14 +57,14 @@ describe('PaymentEventsController', () => {
   it('passes object message values unchanged', async () => {
     const payment = { amount: 30 };
 
-    await controller.handlePixTransaction(payment, {} as any);
+    await controller.handlePixTransaction(payment, {} as KafkaContext);
 
     expect(execute).toHaveBeenCalledWith(payment);
   });
 
   it('propagates invalid JSON errors', async () => {
     await expect(
-      controller.handlePixTransaction('{invalid-json', {} as any),
+      controller.handlePixTransaction('{invalid-json', {} as KafkaContext),
     ).rejects.toThrow(SyntaxError);
   });
 });

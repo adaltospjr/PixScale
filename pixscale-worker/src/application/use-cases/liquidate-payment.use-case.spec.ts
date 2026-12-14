@@ -1,3 +1,5 @@
+import type { AccountRepository } from '../../domain/repository/account-repository.interface';
+import type { CacheService } from '../../domain/cache/cache-service.interface';
 import { LiquidatePaymentUseCase } from './liquidate-payment.use-case';
 
 describe('LiquidatePaymentUseCase', () => {
@@ -19,9 +21,10 @@ describe('LiquidatePaymentUseCase', () => {
       origin_account_number: '123456-7',
     };
 
-    await new LiquidatePaymentUseCase(repository as any, cache as any).execute(
-      payment,
-    );
+    await new LiquidatePaymentUseCase(
+      repository as unknown as AccountRepository,
+      cache,
+    ).execute(payment);
 
     expect(logSpy).toHaveBeenCalledWith(
       '[PixScale] [UseCase] Pix de R$ 12.5 liquidado com SUCESSO e salvo no Postgres e Redis!',
@@ -53,7 +56,10 @@ describe('LiquidatePaymentUseCase', () => {
     };
 
     await expect(
-      new LiquidatePaymentUseCase(repository as any, cache as any).execute({
+      new LiquidatePaymentUseCase(
+        repository as unknown as AccountRepository,
+        cache as unknown as CacheService,
+      ).execute({
         idempotency_key: 'payment-key',
         destination_account_number: '998877-6',
         amount: 10,
@@ -75,7 +81,10 @@ describe('LiquidatePaymentUseCase', () => {
     };
 
     await expect(
-      new LiquidatePaymentUseCase(repository as any, cache as any).execute({
+      new LiquidatePaymentUseCase(
+        repository as unknown as AccountRepository,
+        cache as unknown as CacheService,
+      ).execute({
         idempotency_key: 'payment-key',
         destination_account_number: '998877-6',
         amount: 10,

@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { PostgresAccountRepository } from './postgres-account.repository';
 
 const poolMock = {
@@ -16,20 +17,22 @@ describe('PostgresAccountRepository', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    repository = new PostgresAccountRepository({ get: jest.fn() } as any);
+    repository = new PostgresAccountRepository({
+      get: jest.fn(),
+    } as unknown as ConfigService);
     client = { query: jest.fn(), release: jest.fn() };
     poolMock.connect.mockResolvedValue(client);
   });
 
   it('creates and closes the connection pool', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     await repository.onModuleDestroy();
 
     expect(poolMock.end).toHaveBeenCalledTimes(1);
   });
 
   it('finds an account by number', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     poolMock.query.mockResolvedValueOnce({
       rows: [{ id: 'account-id', balance: '100.00' }],
     });
@@ -45,14 +48,14 @@ describe('PostgresAccountRepository', () => {
   });
 
   it('returns null when the account does not exist', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     poolMock.query.mockResolvedValueOnce({ rows: [] });
 
     await expect(repository.findAccountByNumber('missing')).resolves.toBeNull();
   });
 
   it('debits, credits and records a liquidation', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     client.query
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce({ rowCount: 0 })
@@ -70,7 +73,7 @@ describe('PostgresAccountRepository', () => {
   });
 
   it('returns true without changing balances for a duplicate transaction', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     client.query
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce({ rowCount: 1 })
@@ -85,7 +88,7 @@ describe('PostgresAccountRepository', () => {
   });
 
   it('rolls back when the origin account has insufficient funds', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     client.query
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce({ rowCount: 0 })
@@ -100,7 +103,7 @@ describe('PostgresAccountRepository', () => {
   });
 
   it('rolls back when the destination account does not exist', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     client.query
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce({ rowCount: 0 })
@@ -116,7 +119,7 @@ describe('PostgresAccountRepository', () => {
   });
 
   it('returns false and releases no client when connection fails', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     poolMock.connect.mockRejectedValueOnce(new Error('database unavailable'));
 
     await expect(

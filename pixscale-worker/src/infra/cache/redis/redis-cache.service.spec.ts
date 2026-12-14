@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { RedisCacheService } from './redis-cache.service';
 
@@ -27,7 +28,7 @@ describe('RedisCacheService', () => {
       get: jest.fn((key: string) =>
         key === 'REDIS_PORT' ? undefined : undefined,
       ),
-    } as any);
+    } as unknown as ConfigService);
     redisClientMock.get.mockResolvedValue(null);
     redisClientMock.set.mockResolvedValue('OK');
     redisClientMock.quit.mockResolvedValue('OK');
@@ -43,13 +44,13 @@ describe('RedisCacheService', () => {
     }
   });
 
-  it('creates the Redis client using the configured port', async () => {
+  it('creates the Redis client using the configured port', () => {
     process.env.REDIS_PORT = '6380';
-    (service as any).configService.get = jest.fn((key: string) =>
+    service['configService'].get = jest.fn((key: string) =>
       key === 'REDIS_PORT' ? 6380 : undefined,
     );
 
-    await service.onModuleInit();
+    service.onModuleInit();
 
     expect(RedisMock).toHaveBeenCalledWith({
       host: 'localhost',
@@ -58,8 +59,8 @@ describe('RedisCacheService', () => {
     });
   });
 
-  it('uses port 6379 when REDIS_PORT is not configured', async () => {
-    await service.onModuleInit();
+  it('uses port 6379 when REDIS_PORT is not configured', () => {
+    service.onModuleInit();
 
     expect(RedisMock).toHaveBeenCalledWith({
       host: 'localhost',
@@ -69,7 +70,7 @@ describe('RedisCacheService', () => {
   });
 
   it('gets a value by key', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
     redisClientMock.get.mockResolvedValueOnce('COMPLETED');
 
     await expect(service.get('payment-key')).resolves.toBe('COMPLETED');
@@ -77,13 +78,13 @@ describe('RedisCacheService', () => {
   });
 
   it('returns null when the key does not exist', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
 
     await expect(service.get('missing-key')).resolves.toBeNull();
   });
 
   it('sets a value with an expiration in seconds', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
 
     await expect(
       service.set('payment-key', 'PROCESSING', 30),
@@ -97,7 +98,7 @@ describe('RedisCacheService', () => {
   });
 
   it('closes the Redis connection', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
 
     await service.onModuleDestroy();
 
@@ -105,7 +106,7 @@ describe('RedisCacheService', () => {
   });
 
   it('sets a value only when the key does not exist', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
 
     redisClientMock.set.mockResolvedValueOnce('OK');
     await expect(
@@ -126,7 +127,7 @@ describe('RedisCacheService', () => {
   });
 
   it('propagates Redis errors', async () => {
-    await service.onModuleInit();
+    service.onModuleInit();
     redisClientMock.get.mockRejectedValueOnce(new Error('Redis unavailable'));
 
     await expect(service.get('payment-key')).rejects.toThrow(
