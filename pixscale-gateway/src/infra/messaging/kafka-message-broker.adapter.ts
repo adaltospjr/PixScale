@@ -11,7 +11,7 @@ export class KafkaMessageBrokerAdapter implements MessagingBroker {
     this.kafkaClient = kafkaClient;
   }
 
-  async publish(topic: string, key: string, payload: any): Promise<void> {
+  async publish(topic: string, key: string, payload: unknown): Promise<void> {
     console.log(
       `[PixScale] [Infra] Publicando de forma técnica no Kafka no tópico: ${topic}`,
     );

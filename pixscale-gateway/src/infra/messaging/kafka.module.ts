@@ -9,7 +9,7 @@ import { KafkaMessageBrokerAdapter } from './kafka-message-broker.adapter';
       {
         name: 'KAFKA_SERVICE',
         imports: [ConfigModule],
-        useFactory: async (configService: ConfigService) => {
+        useFactory: (configService: ConfigService) => {
           const brokers = (
             configService.get<string>('KAFKA_BROKERS') ||
             `localhost:${configService.get<string>('KAFKA_PORT') || '9092'}`

@@ -14,7 +14,7 @@ export class PostgresPaymentIdempotencyRepository
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     this.pool = new Pool({
       user: this.configService.get<string>('POSTGRES_USER') || 'adalto',
       host: this.configService.get<string>('POSTGRES_HOST') || 'localhost',
@@ -44,7 +44,7 @@ export class PostgresPaymentIdempotencyRepository
       return 'CLAIMED';
     }
 
-    const existing = await this.pool.query(
+    const existing = await this.pool.query<{ request_hash: string }>(
       'SELECT request_hash FROM gateway_idempotency_keys WHERE idempotency_key = $1',
       [key],
     );
