@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { PostgresPaymentIdempotencyRepository } from './postgres-payment-idempotency.repository';
 
 const poolMock = { query: jest.fn(), end: jest.fn() };
@@ -10,17 +11,17 @@ describe('PostgresPaymentIdempotencyRepository', () => {
     jest.clearAllMocks();
     repository = new PostgresPaymentIdempotencyRepository({
       get: jest.fn(),
-    } as any);
+    } as unknown as ConfigService);
   });
 
   it('claims a new key', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     poolMock.query.mockResolvedValueOnce({ rowCount: 1, rows: [] });
     await expect(repository.claim('key', 'hash')).resolves.toBe('CLAIMED');
   });
 
   it('detects duplicate and conflicting keys', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     poolMock.query
       .mockResolvedValueOnce({ rowCount: 0, rows: [] })
       .mockResolvedValueOnce({ rows: [{ request_hash: 'hash' }] });
@@ -33,7 +34,7 @@ describe('PostgresPaymentIdempotencyRepository', () => {
   });
 
   it('releases a key and closes the pool', async () => {
-    await repository.onModuleInit();
+    repository.onModuleInit();
     await repository.release('key');
     await repository.onModuleDestroy();
     expect(poolMock.query).toHaveBeenCalledWith(

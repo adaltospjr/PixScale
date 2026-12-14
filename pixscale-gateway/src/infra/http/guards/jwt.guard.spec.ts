@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { JwtGuard } from './jwt.guard';
@@ -27,7 +28,7 @@ describe('JwtGuard', () => {
         key === 'JWT_SECRET' ? 'secret' : undefined,
       ),
     };
-    const guard = new JwtGuard(config as any);
+    const guard = new JwtGuard(config as unknown as ConfigService);
     expect(
       guard.canActivate(
         context(
@@ -39,7 +40,7 @@ describe('JwtGuard', () => {
 
   it('rejects expired and malformed tokens', () => {
     const config = { get: jest.fn().mockReturnValue('secret') };
-    const guard = new JwtGuard(config as any);
+    const guard = new JwtGuard(config as unknown as ConfigService);
     expect(() => guard.canActivate(context('Bearer invalid'))).toThrow(
       UnauthorizedException,
     );

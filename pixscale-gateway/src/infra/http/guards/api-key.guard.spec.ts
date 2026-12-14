@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ApiKeyGuard } from './api-key.guard';
 
@@ -6,13 +7,17 @@ describe('ApiKeyGuard', () => {
     headers: Record<string, string | undefined>,
   ): ExecutionContext =>
     ({
-      switchToHttp: () => ({ getRequest: () => ({ headers }) }) as any,
-    }) as ExecutionContext;
+      switchToHttp: () => ({ getRequest: () => ({ headers }) }),
+    }) as unknown as ExecutionContext;
 
   it('allows local development when no key is configured', () => {
     const config = { get: jest.fn().mockReturnValue(undefined) };
 
-    expect(new ApiKeyGuard(config as any).canActivate(context({}))).toBe(true);
+    expect(
+      new ApiKeyGuard(config as unknown as ConfigService).canActivate(
+        context({}),
+      ),
+    ).toBe(true);
   });
 
   it('rejects production when the key is not configured', () => {
@@ -23,7 +28,9 @@ describe('ApiKeyGuard', () => {
     };
 
     expect(() =>
-      new ApiKeyGuard(config as any).canActivate(context({})),
+      new ApiKeyGuard(config as unknown as ConfigService).canActivate(
+        context({}),
+      ),
     ).toThrow(UnauthorizedException);
   });
 
@@ -35,7 +42,7 @@ describe('ApiKeyGuard', () => {
     };
 
     expect(
-      new ApiKeyGuard(config as any).canActivate(
+      new ApiKeyGuard(config as unknown as ConfigService).canActivate(
         context({ 'x-api-key': 'secret' }),
       ),
     ).toBe(true);
@@ -49,7 +56,7 @@ describe('ApiKeyGuard', () => {
     };
 
     expect(() =>
-      new ApiKeyGuard(config as any).canActivate(
+      new ApiKeyGuard(config as unknown as ConfigService).canActivate(
         context({ 'x-api-key': 'wrong' }),
       ),
     ).toThrow(UnauthorizedException);

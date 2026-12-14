@@ -1,10 +1,12 @@
+import type { HttpService } from '@nestjs/axios';
+import type { ConfigService } from '@nestjs/config';
 import { LimitsApiHttpAdapter } from './limits-api-http.adapter';
 
 jest.mock('@nestjs/axios', () => ({
   HttpService: class HttpService {},
 }));
 
-const firstValueFromMock = jest.fn();
+const firstValueFromMock = jest.fn<Promise<unknown>, unknown[]>();
 
 jest.mock('rxjs', () => ({
   firstValueFrom: (...args: unknown[]) => firstValueFromMock(...args),
@@ -23,8 +25,8 @@ describe('LimitsApiHttpAdapter', () => {
     };
     firstValueFromMock.mockResolvedValueOnce({ data: { allowed: true } });
     const adapter = new LimitsApiHttpAdapter(
-      httpService as any,
-      configService as any,
+      httpService as unknown as HttpService,
+      configService as unknown as ConfigService,
     );
 
     await expect(adapter.validate('123456-7', 25.5)).resolves.toEqual({
@@ -47,8 +49,8 @@ describe('LimitsApiHttpAdapter', () => {
       data: { allowed: false, reason: 'ACCOUNT_NOT_FOUND' },
     });
     const adapter = new LimitsApiHttpAdapter(
-      httpService as any,
-      configService as any,
+      httpService as unknown as HttpService,
+      configService as unknown as ConfigService,
     );
 
     await adapter.validate('missing', 10);

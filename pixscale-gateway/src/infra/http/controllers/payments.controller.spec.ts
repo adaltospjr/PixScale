@@ -1,3 +1,4 @@
+import { CreatePaymentDto } from '../dtos/create-payment.dto';
 import { PaymentsController } from './payments.controller';
 import { ProcessPaymentUseCase } from '../../../application/use-cases/process-payment.use-case';
 import { StructuredLogger } from '../../observability/structured-logger';
@@ -32,18 +33,16 @@ describe('PaymentsController', () => {
 
   it('translates a rejected payment into a bad request', async () => {
     const useCase = {
-      execute: jest
-        .fn()
-        .mockResolvedValue({
-          status: 'REJECTED',
-          reason: 'EXCEEDS_DAILY_LIMIT',
-        }),
+      execute: jest.fn().mockResolvedValue({
+        status: 'REJECTED',
+        reason: 'EXCEEDS_DAILY_LIMIT',
+      }),
     } as unknown as ProcessPaymentUseCase;
 
     await expect(
       new PaymentsController(useCase, {
         log: jest.fn(),
-      } as unknown as StructuredLogger).receivePayment({} as any),
+      } as unknown as StructuredLogger).receivePayment({} as CreatePaymentDto),
     ).rejects.toMatchObject({
       response: { reason: 'EXCEEDS_DAILY_LIMIT' },
     });
