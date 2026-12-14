@@ -5,6 +5,7 @@ import {
   Ctx,
   KafkaContext,
 } from '@nestjs/microservices';
+import { PaymentInput } from '../../../application/dto/payment-input';
 import { LiquidatePaymentUseCase } from '../../../application/use-cases/liquidate-payment.use-case';
 
 @Controller()
@@ -20,7 +21,7 @@ export class PaymentEventsController {
   ) {
     console.log('[PixScale] [Infra] Novo evento capturado no tópico do Kafka!');
 
-    const paymentData = Buffer.isBuffer(data)
+    const paymentData: unknown = Buffer.isBuffer(data)
       ? JSON.parse(data.toString())
       : typeof data === 'string'
         ? JSON.parse(data)
@@ -31,6 +32,6 @@ export class PaymentEventsController {
     }
 
     console.log('[PixScale] [Infra] Payload recebido:', paymentData);
-    await this.liquidatePaymentUseCase.execute(paymentData);
+    await this.liquidatePaymentUseCase.execute(paymentData as PaymentInput);
   }
 }

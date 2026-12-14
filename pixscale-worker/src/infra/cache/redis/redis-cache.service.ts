@@ -11,7 +11,7 @@ export class RedisCacheService
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     const redisPort = this.configService.get<number>('REDIS_PORT') || 6379;
     const redisHost =
       this.configService.get<string>('REDIS_HOST') || 'localhost';
