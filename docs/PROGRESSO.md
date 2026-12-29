@@ -15,8 +15,8 @@ As branches de cada item saem dela e voltam para ela por PR.
 ## ⏳ Sprint 1 — Backend para o front
 
 Preparação
-- [ ] Lint limpo nos 3 serviços (`npm run lint` em cada um), num PR só de lint, sem mudar comportamento
-- [ ] Atualizar os testes do worker para o retorno novo do `PostgresAccountRepository` (8 testes falhando)
+- [x] Lint limpo nos 3 serviços (`npm run lint` em cada um), num PR só de lint, sem mudar comportamento
+- [x] Atualizar os testes do worker para o retorno novo do `PostgresAccountRepository` (8 testes falhando)
 - [ ] CI no GitHub Actions rodando lint e testes dos 3 serviços (ver a branch `feature/CI`, que não entrou na `main`)
 
 Seção 2 da especificação
