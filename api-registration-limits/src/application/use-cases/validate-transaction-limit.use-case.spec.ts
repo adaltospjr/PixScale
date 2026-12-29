@@ -13,7 +13,9 @@ describe('ValidateTransactionLimitUseCase', () => {
       balance: 900,
     });
 
-    await expect(useCase.execute('123456-7', 300)).resolves.toEqual({ allowed: true });
+    await expect(useCase.execute('123456-7', 300)).resolves.toEqual({
+      allowed: true,
+    });
   });
 
   it('rejects an unknown account', async () => {

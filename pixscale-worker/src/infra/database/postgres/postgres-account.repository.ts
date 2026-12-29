@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 import { ConfigService } from '@nestjs/config';
 import { AccountRepository } from '../../../domain/repository/account-repository.interface';
 
@@ -11,12 +11,11 @@ export class PostgresAccountRepository
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     this.pool = new Pool({
       user: this.configService.get<string>('POSTGRES_USER') || 'adalto',
       host: this.configService.get<string>('POSTGRES_HOST') || 'localhost',
-      database:
-        this.configService.get<string>('POSTGRES_DB') || 'pixscale_db',
+      database: this.configService.get<string>('POSTGRES_DB') || 'pixscale_db',
       password:
         this.configService.get<string>('POSTGRES_PASSWORD') ||
         'local_password123',
@@ -38,7 +37,10 @@ export class PostgresAccountRepository
     accountNumber: string,
   ): Promise<{ id: string; balance: number } | null> {
     const query = 'SELECT * FROM accounts WHERE number_account = $1';
-    const result = await this.pool.query(query, [accountNumber]);
+    const result = await this.pool.query<{ id: string; balance: string }>(
+      query,
+      [accountNumber],
+    );
 
     return result.rows[0]
       ? {
@@ -61,7 +63,7 @@ export class PostgresAccountRepository
     status: 'PROCESSED' | 'DUPLICATE';
     transactionId: string;
   }> {
-    let client;
+    let client: PoolClient | undefined;
 
     try {
       client = await this.pool.connect();
@@ -97,19 +99,17 @@ export class PostgresAccountRepository
         RETURNING id;
       `;
 
-      const transactionResult = await client.query(transactionQuery, [
-        idempotencyKey,
-        originAccount,
-        destinationAccount,
-        amount,
-      ]);
+      const transactionResult = await client.query<{ id: string }>(
+        transactionQuery,
+        [idempotencyKey, originAccount, destinationAccount, amount],
+      );
 
       /**
        * A idempotency_key já existe.
        * Portanto, essa mensagem já foi processada ou está sendo processada.
        */
       if (transactionResult.rowCount === 0) {
-        const existingTransaction = await client.query(
+        const existingTransaction = await client.query<{ id: string }>(
           `
             SELECT id
             FROM transactions
@@ -119,9 +119,7 @@ export class PostgresAccountRepository
         );
 
         if (existingTransaction.rowCount === 0) {
-          throw new Error(
-            'Não foi possível determinar o estado da transação.',
-          );
+          throw new Error('Não foi possível determinar o estado da transação.');
         }
 
         await client.query('ROLLBACK');
@@ -151,9 +149,7 @@ export class PostgresAccountRepository
       ]);
 
       if (debitResult.rowCount === 0) {
-        throw new Error(
-          'Saldo insuficiente ou conta de origem inválida.',
-        );
+        throw new Error('Saldo insuficiente ou conta de origem inválida.');
       }
 
       /**
@@ -194,14 +190,14 @@ export class PostgresAccountRepository
         status: 'PROCESSED',
         transactionId,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (client) {
         await client.query('ROLLBACK');
       }
 
       console.error(
         '[PixScale] [Infra] Falha na liquidação do Pix. Realizando ROLLBACK:',
-        error.message,
+        (error as Error).message,
       );
 
       throw error;

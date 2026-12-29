@@ -2,14 +2,10 @@ import { AccountRepository } from '../../domain/repository/account-repository.in
 import { PaymentInput, LiquidationResult } from '../dto/payment-input';
 
 export class LiquidatePaymentUseCase {
-  constructor(
-    private readonly accountRepository: AccountRepository,
-  ) {}
+  constructor(private readonly accountRepository: AccountRepository) {}
 
   async execute(paymentData: PaymentInput): Promise<LiquidationResult> {
-    console.log(
-      '[PixScale] [UseCase] Iniciando liquidação física do Pix...',
-    );
+    console.log('[PixScale] [UseCase] Iniciando liquidação física do Pix...');
 
     const {
       origin_account_number,

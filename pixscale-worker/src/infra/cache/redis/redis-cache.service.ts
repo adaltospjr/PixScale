@@ -4,22 +4,27 @@ import Redis from 'ioredis';
 import { CacheService } from '../../../domain/cache/cache-service.interface';
 
 @Injectable()
-export class RedisCacheService implements CacheService, OnModuleInit, OnModuleDestroy {
+export class RedisCacheService
+  implements CacheService, OnModuleInit, OnModuleDestroy
+{
   private redisClient!: Redis;
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     const redisPort = this.configService.get<number>('REDIS_PORT') || 6379;
-    const redisHost = this.configService.get<string>('REDIS_HOST') || 'localhost';
-    
+    const redisHost =
+      this.configService.get<string>('REDIS_HOST') || 'localhost';
+
     this.redisClient = new Redis({
       host: redisHost,
       port: redisPort,
       maxRetriesPerRequest: 3,
     });
 
-    console.log(`[PixScale] [Infra] Escudo do Redis conectado com sucesso na porta: ${redisPort}`);
+    console.log(
+      `[PixScale] [Infra] Escudo do Redis conectado com sucesso na porta: ${redisPort}`,
+    );
   }
 
   async onModuleDestroy() {
@@ -39,8 +44,18 @@ export class RedisCacheService implements CacheService, OnModuleInit, OnModuleDe
     await this.redisClient.set(key, value, 'EX', ttlSeconds);
   }
 
-  async setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
-    const result = await this.redisClient.set(key, value, 'EX', ttlSeconds, 'NX');
+  async setIfAbsent(
+    key: string,
+    value: string,
+    ttlSeconds: number,
+  ): Promise<boolean> {
+    const result = await this.redisClient.set(
+      key,
+      value,
+      'EX',
+      ttlSeconds,
+      'NX',
+    );
     return result === 'OK';
   }
 }

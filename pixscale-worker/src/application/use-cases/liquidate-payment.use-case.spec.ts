@@ -1,74 +1,73 @@
+import type { AccountRepository } from '../../domain/repository/account-repository.interface';
+import type { PaymentInput } from '../dto/payment-input';
 import { LiquidatePaymentUseCase } from './liquidate-payment.use-case';
 
 describe('LiquidatePaymentUseCase', () => {
-  it('liquidates the payment using the origin fallback', async () => {
-    const repository = {
+  const payment: PaymentInput = {
+    idempotency_key: 'payment-key',
+    origin_account_number: '123456-7',
+    destination_account_number: '998877-6',
+    amount: 12.5,
+  };
+
+  let executeLiquidation: jest.MockedFunction<
+    AccountRepository['executeLiquidation']
+  >;
+  let useCase: LiquidatePaymentUseCase;
+  let logSpy: jest.SpyInstance;
+  let warnSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    executeLiquidation = jest.fn();
+    useCase = new LiquidatePaymentUseCase({
+      ping: jest.fn(),
       findAccountByNumber: jest.fn(),
-      executeLiquidation: jest.fn().mockResolvedValue(true),
-    };
-    const cache = {
-      get: jest.fn().mockResolvedValue(null),
-      set: jest.fn().mockResolvedValue(undefined),
-      setIfAbsent: jest.fn().mockResolvedValue(true),
-    };
-    const logSpy = jest.spyOn(console, 'log').mockImplementation();
-    const payment = {
-      amount: 12.5,
-      destination_account_number: '998877-6',
-      idempotency_key: 'payment-key',
-      origin_account_number: '123456-7',
-    };
+      executeLiquidation,
+    });
+    logSpy = jest.spyOn(console, 'log').mockImplementation();
+    warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+  });
 
-    await new LiquidatePaymentUseCase(repository as any, cache as any).execute(payment);
+  afterEach(() => {
+    logSpy.mockRestore();
+    warnSpy.mockRestore();
+  });
 
-    expect(logSpy).toHaveBeenCalledWith(
-      '[PixScale] [UseCase] Pix de R$ 12.5 liquidado com SUCESSO e salvo no Postgres e Redis!',
-    );
-    expect(repository.executeLiquidation).toHaveBeenCalledWith(
+  it('liquidates a new payment', async () => {
+    executeLiquidation.mockResolvedValue({
+      status: 'PROCESSED',
+      transactionId: 'tx-1',
+    });
+
+    await expect(useCase.execute(payment)).resolves.toEqual({ success: true });
+
+    expect(executeLiquidation).toHaveBeenCalledWith(
       '123456-7',
       '998877-6',
       12.5,
       'payment-key',
     );
-    expect(cache.setIfAbsent).toHaveBeenCalledWith('payment-key', 'PROCESSING', 30);
-    expect(cache.set).toHaveBeenCalledWith('payment-key', 'COMPLETED', 300);
-    logSpy.mockRestore();
   });
 
-  it('blocks a duplicated payment found in the cache', async () => {
-    const repository = { findAccountByNumber: jest.fn(), executeLiquidation: jest.fn() };
-    const cache = {
-      get: jest.fn().mockResolvedValue('COMPLETED'),
-      set: jest.fn(),
-      setIfAbsent: jest.fn(),
-    };
+  it('reports a duplicated payment detected by the repository', async () => {
+    executeLiquidation.mockResolvedValue({
+      status: 'DUPLICATE',
+      transactionId: 'tx-existing',
+    });
 
-    await expect(new LiquidatePaymentUseCase(repository as any, cache as any).execute({
-      idempotency_key: 'payment-key',
-      destination_account_number: '998877-6',
-      amount: 10,
-      origin_account_number: '123456-7',
-    })).resolves.toEqual({ success: false, reason: 'DUPLICATE_TRANSACTION' });
-    expect(repository.executeLiquidation).not.toHaveBeenCalled();
+    await expect(useCase.execute(payment)).resolves.toEqual({
+      success: false,
+      reason: 'DUPLICATE_TRANSACTION',
+    });
   });
 
-  it('marks the payment as failed when the repository rejects it', async () => {
-    const repository = {
-      findAccountByNumber: jest.fn(),
-      executeLiquidation: jest.fn().mockResolvedValue(false),
-    };
-    const cache = {
-      get: jest.fn().mockResolvedValue(null),
-      set: jest.fn().mockResolvedValue(undefined),
-      setIfAbsent: jest.fn().mockResolvedValue(true),
-    };
+  it('lets a repository failure reach the caller', async () => {
+    executeLiquidation.mockRejectedValue(
+      new Error('Saldo insuficiente ou conta de origem inválida.'),
+    );
 
-    await expect(new LiquidatePaymentUseCase(repository as any, cache as any).execute({
-      idempotency_key: 'payment-key',
-      destination_account_number: '998877-6',
-      amount: 10,
-      origin_account_number: '123456-7',
-    })).resolves.toEqual({ success: false, reason: 'POSTGRES_TRANSACTION_FAILED' });
-    expect(cache.set).toHaveBeenCalledWith('payment-key', 'FAILED', 60);
+    await expect(useCase.execute(payment)).rejects.toThrow(
+      'Saldo insuficiente ou conta de origem inválida.',
+    );
   });
 });

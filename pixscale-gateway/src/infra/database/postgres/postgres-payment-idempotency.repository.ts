@@ -1,20 +1,27 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
-import type { IdempotencyClaim, PaymentIdempotencyRepository } from '../../../application/ports/payment-idempotency.repository.interface';
+import type {
+  IdempotencyClaim,
+  PaymentIdempotencyRepository,
+} from '../../../application/ports/payment-idempotency.repository.interface';
 
 @Injectable()
-export class PostgresPaymentIdempotencyRepository implements PaymentIdempotencyRepository, OnModuleInit, OnModuleDestroy {
+export class PostgresPaymentIdempotencyRepository
+  implements PaymentIdempotencyRepository, OnModuleInit, OnModuleDestroy
+{
   private pool!: Pool;
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit(): void {
     this.pool = new Pool({
       user: this.configService.get<string>('POSTGRES_USER') || 'adalto',
       host: this.configService.get<string>('POSTGRES_HOST') || 'localhost',
       database: this.configService.get<string>('POSTGRES_DB') || 'pixscale_db',
-      password: this.configService.get<string>('POSTGRES_PASSWORD') || 'local_password123',
+      password:
+        this.configService.get<string>('POSTGRES_PASSWORD') ||
+        'local_password123',
       port: this.configService.get<number>('POSTGRES_PORT') || 5432,
       max: 10,
     });
@@ -37,15 +44,20 @@ export class PostgresPaymentIdempotencyRepository implements PaymentIdempotencyR
       return 'CLAIMED';
     }
 
-    const existing = await this.pool.query(
+    const existing = await this.pool.query<{ request_hash: string }>(
       'SELECT request_hash FROM gateway_idempotency_keys WHERE idempotency_key = $1',
       [key],
     );
 
-    return existing.rows[0]?.request_hash === requestHash ? 'DUPLICATE' : 'CONFLICT';
+    return existing.rows[0]?.request_hash === requestHash
+      ? 'DUPLICATE'
+      : 'CONFLICT';
   }
 
   async release(key: string): Promise<void> {
-    await this.pool.query('DELETE FROM gateway_idempotency_keys WHERE idempotency_key = $1', [key]);
+    await this.pool.query(
+      'DELETE FROM gateway_idempotency_keys WHERE idempotency_key = $1',
+      [key],
+    );
   }
 }

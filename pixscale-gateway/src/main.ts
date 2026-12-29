@@ -20,4 +20,4 @@ async function bootstrap() {
   await app.listen(port);
   console.log(`[PixScale] API Gateway rodando com sucesso na porta: ${port}`);
 }
-bootstrap();
+void bootstrap();

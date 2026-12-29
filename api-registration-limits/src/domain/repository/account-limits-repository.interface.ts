@@ -6,5 +6,7 @@ export interface AccountFinancialProfile {
 
 export interface AccountLimitsRepository {
   ping(): Promise<void>;
-  findDailyLimitAndBalance(numberAccount: string): Promise<AccountFinancialProfile | null>;
+  findDailyLimitAndBalance(
+    numberAccount: string,
+  ): Promise<AccountFinancialProfile | null>;
 }

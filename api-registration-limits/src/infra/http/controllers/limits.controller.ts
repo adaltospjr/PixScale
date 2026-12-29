@@ -12,6 +12,9 @@ export class LimitsController {
   @Get('validate')
   @HttpCode(HttpStatus.OK)
   validateLimit(@Query() dto: ValidateLimitDto) {
-    return this.validateTransactionLimitUseCase.execute(dto.account, dto.amount);
+    return this.validateTransactionLimitUseCase.execute(
+      dto.account,
+      dto.amount,
+    );
   }
 }

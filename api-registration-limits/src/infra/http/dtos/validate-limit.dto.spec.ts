@@ -15,10 +15,12 @@ describe('ValidateLimitDto', () => {
   });
 
   it('rejects invalid account and amount', async () => {
-    const errors = await validate(plainToInstance(ValidateLimitDto, {
-      account: 'invalid',
-      amount: '-1',
-    }));
+    const errors = await validate(
+      plainToInstance(ValidateLimitDto, {
+        account: 'invalid',
+        amount: '-1',
+      }),
+    );
 
     expect(errors.length).toBeGreaterThan(0);
   });
